@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="میدان نبرد — بازی بتل رویال سه‌بعدی، ساخته‌ی غفور مدیرزاده">
+<title>میدان نبرد — بتل رویال سه‌بعدی</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game"></div>
+
+<!-- ======================= HUD ======================= -->
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+
+  <div id="topBar">
+    <div class="chip"><span class="chipLabel">زنده</span><span id="aliveCount">۱۲</span></div>
+    <div class="chip"><span class="chipLabel">کشته</span><span id="killCount">۰</span></div>
+    <div class="chip zoneChip"><span class="chipLabel">دایره</span><span id="zoneTimer">۰:۲۴</span></div>
+    <button id="muteBtn" class="iconBtn" title="صدا">🔊</button>
+  </div>
+
+  <div id="crosshair"></div>
+
+  <div id="feed"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="healthWrap">
+    <div id="hpBar"><div id="hpFill"></div></div>
+    <div id="weaponName">کلت</div>
+  </div>
+
+  <div id="joyZone">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+  </div>
+
+  <div id="lookZone"></div>
+
+  <div id="fireBtn"><span>شلیک</span></div>
+</div>
+
+<!-- ======================= صفحه بارگذاری ======================= -->
+<div id="loading" class="overlay">
+  <div class="loadInner">
+    <div class="loadKicker">بتل رویال سه‌بعدی</div>
+    <div class="loadName">غفور مدیرزاده</div>
+    <div class="loadRole">سازنده‌ی بازی</div>
+    <div class="loadBarWrap"><div id="loadBar"></div></div>
+    <div id="loadPercent" class="loadPercent">۰٪</div>
+    <div id="loadNote" class="loadNote">در حال آماده‌سازی میدان نبرد…</div>
+  </div>
+</div>
+
+<!-- ======================= صفحه شروع ======================= -->
+<div id="start" class="overlay hidden">
+  <div class="panel">
+    <div class="title">میدان نبرد</div>
+    <div class="subtitle">۱۲ جنگجو • دایره‌ی امن سه‌مرحله‌ای • آخرین بازمانده برنده است</div>
+
+    <div class="bestBox">
+      <span class="bestLabel">بهترین رتبه‌ی تو</span>
+      <span id="bestRank">—</span>
+    </div>
+
+    <button id="startBtn" class="bigBtn">شروع بازی</button>
+
+    <div class="help">
+      <div class="helpRow"><b>حرکت:</b> جوی‌استیک مجازی گوشه‌ی چپ</div>
+      <div class="helpRow"><b>نشانه‌گیری:</b> کشیدن انگشت در نیمه‌ی راست صفحه</div>
+      <div class="helpRow"><b>شلیک:</b> دکمه‌ی بزرگ شلیک (با کمک‌نشانه‌گیری خودکار)</div>
+      <div class="helpRow"><b>کیبورد:</b> WASD برای حرکت، ماوس برای نشانه‌گیری، Space برای شلیک</div>
+      <div class="helpRow dim">با راه رفتن روی اسلحه‌ها و بسته‌ی سلامت، آن‌ها را برمی‌داری.</div>
+    </div>
+
+    <button id="startMuteBtn" class="iconBtn small">🔊 صدا</button>
+    <div class="credit">سازنده: غفور مدیرزاده</div>
+  </div>
+</div>
+
+<!-- ======================= صفحه پایان ======================= -->
+<div id="end" class="overlay hidden">
+  <div class="panel">
+    <div id="endTitle" class="title">پایان بازی</div>
+    <div id="endSub" class="subtitle"></div>
+
+    <div class="statsGrid">
+      <div class="stat"><span class="statLabel">رتبه</span><span id="endRank">—</span></div>
+      <div class="stat"><span class="statLabel">کشته‌ها</span><span id="endKills">۰</span></div>
+      <div class="stat"><span class="statLabel">زمان بازی</span><span id="endTime">۰:۰۰</span></div>
+    </div>
+
+    <div id="bestLine" class="bestLine">بهترین رتبه‌ی تو: —</div>
+
+    <button id="againBtn" class="bigBtn">بازی دوباره</button>
+    <button id="menuBtn" class="ghostBtn">صفحه‌ی شروع</button>
+    <div class="credit">سازنده: غفور مدیرزاده</div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
