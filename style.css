@@ -88,6 +88,7 @@ body { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #eef1ff; direction: 
   position: absolute; top: 50%; right: 50%; transform: translate(50%, -50%);
   font-size: 26px; color: rgba(255,255,255,.85); text-shadow: 0 0 6px #000;
 }
+#crosshair.ads { font-size: 15px; color: #f87171; text-shadow: 0 0 8px rgba(248,113,113,.9); }
 #hitmark {
   position: absolute; top: 50%; right: 50%; transform: translate(50%, -50%) rotate(45deg);
   font-size: 34px; color: #f87171; opacity: 0; text-shadow: 0 0 10px #f87171;
@@ -146,6 +147,12 @@ body { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #eef1ff; direction: 
   border-radius: 50%; border: 2px solid rgba(251,191,36,.8);
   background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto;
 }
+#scopeBtn {
+  position: absolute; bottom: 110px; left: 134px; width: 62px; height: 62px;
+  border-radius: 50%; border: 2px solid rgba(34,211,238,.8);
+  background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto;
+}
+#scopeBtn:active { background: rgba(34,211,238,.5); }
 
 /* ---------- game over ---------- */
 #gameover {
