@@ -124,35 +124,46 @@ body { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #eef1ff; direction: 
   background: rgba(5,5,16,.62); color: #fff; font-size: 20px; cursor: pointer;
 }
 
-/* ---------- touch controls ---------- */
-#touchUI { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+/* ---------- touch controls (PUBG Mobile layout) ---------- */
+#touchUI { position: fixed; inset: 0; z-index: 25; pointer-events: none; direction: ltr; touch-action: none; }
 #stick {
-  position: absolute; bottom: 90px; right: 22px; width: 124px; height: 124px;
-  border-radius: 50%; background: rgba(255,255,255,.08);
-  border: 2px solid rgba(255,255,255,.25); pointer-events: auto;
+  position: absolute; bottom: 84px; left: 24px; width: 132px; height: 132px;
+  border-radius: 50%; background: rgba(255,255,255,.07);
+  border: 2px solid rgba(255,255,255,.28); pointer-events: auto; touch-action: none;
 }
 #stickKnob {
-  position: absolute; width: 56px; height: 56px; border-radius: 50%;
-  background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.5);
-  right: 34px; top: 34px;
+  position: absolute; width: 58px; height: 58px; border-radius: 50%;
+  background: rgba(255,255,255,.38); border: 2px solid rgba(255,255,255,.55);
+  left: 37px; top: 37px; pointer-events: none;
 }
 #fireBtn {
-  position: absolute; bottom: 110px; left: 26px; width: 92px; height: 92px;
-  border-radius: 50%; border: 3px solid rgba(248,113,113,.8);
-  background: rgba(220,38,38,.5); font-size: 34px; pointer-events: auto;
+  position: absolute; bottom: 104px; right: 26px; width: 96px; height: 96px;
+  border-radius: 50%; border: 3px solid rgba(248,113,113,.85);
+  background: rgba(220,38,38,.5); font-size: 36px; pointer-events: auto; touch-action: none;
 }
-#fireBtn:active { background: rgba(220,38,38,.85); transform: scale(.94); }
-#swapBtn {
-  position: absolute; bottom: 210px; left: 36px; width: 62px; height: 62px;
-  border-radius: 50%; border: 2px solid rgba(251,191,36,.8);
-  background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto;
-}
+#fireBtn:active { background: rgba(220,38,38,.88); transform: scale(.94); }
 #scopeBtn {
-  position: absolute; bottom: 110px; left: 134px; width: 62px; height: 62px;
-  border-radius: 50%; border: 2px solid rgba(34,211,238,.8);
-  background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto;
+  position: absolute; bottom: 104px; right: 140px; width: 64px; height: 64px;
+  border-radius: 50%; border: 2px solid rgba(34,211,238,.85);
+  background: rgba(5,5,16,.6); font-size: 25px; pointer-events: auto; touch-action: none;
 }
-#scopeBtn:active { background: rgba(34,211,238,.5); }
+#scopeBtn.on { background: rgba(34,211,238,.55); }
+#jumpBtn {
+  position: absolute; bottom: 218px; right: 34px; width: 62px; height: 62px;
+  border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
+  background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto; touch-action: none;
+}
+#crouchBtn {
+  position: absolute; bottom: 218px; right: 112px; width: 62px; height: 62px;
+  border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
+  background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto; touch-action: none;
+}
+#crouchBtn.on { background: rgba(251,191,36,.55); }
+#swapBtn {
+  position: absolute; bottom: 292px; right: 44px; width: 54px; height: 54px;
+  border-radius: 50%; border: 2px solid rgba(251,191,36,.8);
+  background: rgba(5,5,16,.6); font-size: 22px; pointer-events: auto; touch-action: none;
+}
 
 /* ---------- game over ---------- */
 #gameover {
