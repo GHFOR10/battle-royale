@@ -238,6 +238,7 @@ const state = {
   player: null, bots: [], fighters: [],
   camYaw: 0, camPitch: -.28,
   keys: {}, mouseDown: false, firing: false, ads: false,
+  crouched: false, vy: 0, jumpQueued: false,
   zone: { cx: 0, cz: 0, r: MAP_R, targetR: MAP_R, stage: 0, timer: 40, shrinking: false, shrinkT: 0, fromR: MAP_R },
   zoneDamageAt: 0, packTimer: 0,
   feedEl: $('feed'),
@@ -429,6 +430,8 @@ function botShoot(bot, target, now) {
 addEventListener('keydown', e => {
   state.keys[e.key.toLowerCase()] = true;
   if (state.mode !== 'playing') return;
+  if (e.key === ' ') { state.jumpQueued = true; e.preventDefault(); }
+  if (e.key.toLowerCase() === 'c') state.crouched = !state.crouched;
   if (e.key === '1') setWeapon(0);
   if (e.key === '2') setWeapon(1);
   if (e.key === '3') setWeapon(2);
@@ -481,63 +484,90 @@ function setAds(on) {
   state.ads = !!(on && state.mode === 'playing');
   $('crosshair').classList.toggle('ads', state.ads);
 }
-// touch: joystick + drag aim + fire
-const isTouch = 'ontouchstart' in window;
+// touch controls — PUBG Mobile style:
+// left thumb = dynamic joystick (appears where you touch), right thumb drags
+// anywhere on the right half to turn the camera, big right button fires,
+// scope button toggles ADS, jump/crouch buttons on the right.
+const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 let stickVec = { x: 0, y: 0 }, stickId = null, aimId = null, aimLast = null;
+let stickBase = null; // {x,y} where the left thumb landed
 if (isTouch) $('touchUI').classList.remove('hidden');
 const stick = $('stick'), knob = $('stickKnob');
-function stickCenter() {
-  const r = stick.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2, rad: r.width / 2 };
+const STICK_R = 52; // knob travel radius (px)
+function moveKnob(dx, dy) {
+  knob.style.left = (37 + dx * STICK_R) + 'px';
+  knob.style.top = (37 + dy * STICK_R) + 'px';
 }
-stick.addEventListener('touchstart', e => {
-  e.preventDefault();
-  stickId = e.changedTouches[0].identifier;
-}, { passive: false });
-addEventListener('touchmove', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === stickId) {
-      const c = stickCenter();
-      let dx = (t.clientX - c.x) / c.rad, dy = (t.clientY - c.y) / c.rad;
-      const len = Math.hypot(dx, dy);
-      if (len > 1) { dx /= len; dy /= len; }
-      stickVec = { x: dx, y: dy };
-      knob.style.right = (34 - dx * 32) + 'px';
-      knob.style.top = (34 + dy * 32) + 'px';
-    } else if (t.identifier === aimId) {
-      if (state.mode === 'playing') {
-        state.camYaw -= (t.clientX - aimLast.x) * .005;
-        state.camPitch = clamp(state.camPitch - (t.clientY - aimLast.y) * .004, -.9, .35);
-      }
-      aimLast = { x: t.clientX, y: t.clientY };
-    }
-  }
-}, { passive: true });
+function resetStick() {
+  stickId = null; stickBase = null; stickVec = { x: 0, y: 0 };
+  moveKnob(0, 0);
+  stick.style.left = '24px'; stick.style.bottom = '84px'; stick.style.top = '';
+}
+function stickTouch(t) {
+  let dx = (t.clientX - stickBase.x) / STICK_R;
+  let dy = (t.clientY - stickBase.y) / STICK_R;
+  const len = Math.hypot(dx, dy);
+  if (len > 1) { dx /= len; dy /= len; }
+  // small deadzone so the character does not drift
+  stickVec = len < .12 ? { x: 0, y: 0 } : { x: dx, y: dy };
+  moveKnob(dx, dy);
+}
 addEventListener('touchstart', e => {
   if (state.mode !== 'playing') return;
   for (const t of e.changedTouches) {
     const el = document.elementFromPoint(t.clientX, t.clientY);
-    if (el && (el.closest('#stick') || el.closest('#fireBtn') || el.closest('#swapBtn') || el.closest('#scopeBtn') || el.closest('.wslot') || el.closest('#muteBtn'))) continue;
-    if (t.clientX > innerWidth * .4 && aimId === null) {
+    if (el && el.closest('#fireBtn,#scopeBtn,#jumpBtn,#crouchBtn,#swapBtn,.wslot,#muteBtn')) continue;
+    if (t.clientX < innerWidth * .45 && stickId === null) {
+      // dynamic joystick: base jumps to the thumb (PUBG-style)
+      stickId = t.identifier;
+      stickBase = { x: t.clientX, y: t.clientY };
+      stick.style.left = (t.clientX - 66) + 'px';
+      stick.style.top = (t.clientY - 66) + 'px';
+      stick.style.bottom = '';
+      stickTouch(t);
+    } else if (aimId === null) {
       aimId = t.identifier;
       aimLast = { x: t.clientX, y: t.clientY };
     }
   }
 }, { passive: true });
-addEventListener('touchend', e => {
+addEventListener('touchmove', e => {
+  if (state.mode === 'playing') e.preventDefault(); // no page scroll / pull-refresh
   for (const t of e.changedTouches) {
-    if (t.identifier === stickId) {
-      stickId = null; stickVec = { x: 0, y: 0 };
-      knob.style.right = '34px'; knob.style.top = '34px';
+    if (t.identifier === stickId && stickBase) {
+      stickTouch(t);
+    } else if (t.identifier === aimId && aimLast) {
+      if (state.mode === 'playing') {
+        const sens = state.ads ? .0021 : .0034;
+        state.camYaw -= (t.clientX - aimLast.x) * sens;
+        state.camPitch = clamp(state.camPitch - (t.clientY - aimLast.y) * sens * .85, -.9, .35);
+      }
+      aimLast = { x: t.clientX, y: t.clientY };
     }
-    if (t.identifier === aimId) aimId = null;
   }
+}, { passive: false });
+function endTouch(e) {
+  for (const t of e.changedTouches) {
+    if (t.identifier === stickId) resetStick();
+    if (t.identifier === aimId) { aimId = null; aimLast = null; }
+  }
+}
+addEventListener('touchend', endTouch);
+addEventListener('touchcancel', endTouch);
+function holdBtn(id, down, up) {
+  const el = $(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); down(); }, { passive: false });
+  el.addEventListener('touchend', e => { e.preventDefault(); if (up) up(); }, { passive: false });
+  el.addEventListener('touchcancel', () => { if (up) up(); });
+}
+holdBtn('fireBtn', () => { state.firing = true; }, () => { state.firing = false; });
+holdBtn('scopeBtn', () => { setAds(!state.ads); $('scopeBtn').classList.toggle('on', state.ads); });
+holdBtn('jumpBtn', () => { state.jumpQueued = true; });
+holdBtn('crouchBtn', () => {
+  state.crouched = !state.crouched;
+  $('crouchBtn').classList.toggle('on', state.crouched);
 });
-$('fireBtn').addEventListener('touchstart', e => { e.preventDefault(); state.firing = true; }, { passive: false });
-$('fireBtn').addEventListener('touchend', () => { state.firing = false; });
 $('swapBtn').addEventListener('click', () => setWeapon((state.player.weapon + 1) % 3));
-$('scopeBtn').addEventListener('touchstart', e => { e.preventDefault(); setAds(true); }, { passive: false });
-$('scopeBtn').addEventListener('touchend', () => setAds(false));
 $('muteBtn').addEventListener('click', () => {
   muted = !muted;
   $('muteBtn').textContent = muted ? '🔇' : '🔊';
@@ -698,6 +728,8 @@ function spawnAll() {
   state.zone = { cx: 0, cz: 0, r: MAP_R, targetR: MAP_R, stage: 0, timer: ZONE_WAITS[0], shrinking: false, shrinkT: 0, fromR: MAP_R, fromCx: 0, fromCz: 0, targetCx: 0, targetCz: 0 };
   state.feedEl.innerHTML = '';
   state.camYaw = 0; state.camPitch = -.28;
+  state.ads = false; state.firing = false; state.crouched = false; state.vy = 0;
+  $('scopeBtn').classList.remove('on'); $('crouchBtn').classList.remove('on');
   setWeapon(0);
   updateHUD();
 }
@@ -744,12 +776,31 @@ function updatePlayer(dt, now) {
   if (k['a'] || k['arrowleft']) ix -= 1;
   if (k['d'] || k['arrowright']) ix += 1;
   ix += stickVec.x; iz += stickVec.y;
-  const len = Math.hypot(ix, iz);
-  if (len > 1) { ix /= len; iz /= len; }
+  const rawLen = Math.hypot(ix, iz);
+  const len = Math.min(rawLen, 1);
+  if (rawLen > 1) { ix /= rawLen; iz /= rawLen; }
   p.moving = len > .05;
+  // jump / gravity (PUBG-style)
+  const pos0 = p.group.position;
+  if (state.jumpQueued) {
+    state.jumpQueued = false;
+    if (pos0.y <= .01 && !state.crouched) state.vy = 5.2;
+  }
+  if (pos0.y > 0 || state.vy > 0) {
+    state.vy -= 13.5 * dt;
+    pos0.y = Math.max(0, pos0.y + state.vy * dt);
+    if (pos0.y === 0) state.vy = 0;
+  }
+  // crouch: squashed model, slower move
+  p.group.scale.y += ((state.crouched ? .72 : 1) - p.group.scale.y) * Math.min(1, dt * 10);
   if (p.moving) {
-    // movement relative to camera yaw (slower while aiming down sights)
-    const spd = p.speed * (state.ads ? .55 : 1);
+    // analog speed: gentle push = walk, full push = run,
+    // full push straight up = sprint (like PUBG's sprint lock zone)
+    const sprint = stickVec.y < -.92 && Math.abs(stickVec.x) < .4 && !state.ads && !state.crouched;
+    let spd = p.speed * (.35 + .65 * len);
+    if (sprint) spd *= 1.45;
+    if (state.ads) spd *= .55;
+    if (state.crouched) spd *= .55;
     const sin = Math.sin(state.camYaw), cos = Math.cos(state.camYaw);
     // forward = (sin, cos), right = (cos, -sin); W must move AWAY from camera
     const mx = -iz * sin + ix * cos;
@@ -757,8 +808,12 @@ function updatePlayer(dt, now) {
     const pos = p.group.position;
     pos.x += mx * spd * dt;
     pos.z += mz * spd * dt;
-    p.yaw = state.ads ? state.camYaw : Math.atan2(mx, mz);
+    // while aiming or firing the character faces the camera direction
+    // and strafes, exactly like PUBG; otherwise he turns where he runs
+    p.yaw = (state.ads || state.firing) ? state.camYaw : Math.atan2(mx, mz);
     collide(pos, .8);
+  } else if (state.ads || state.firing) {
+    p.yaw = state.camYaw;
   }
   p.group.rotation.y = lerpAngle(p.group.rotation.y, p.yaw, Math.min(1, dt * 12));
   animateWalk(p, dt);
