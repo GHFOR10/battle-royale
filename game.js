@@ -151,7 +151,7 @@ function nameSprite(text, color) {
   c.fillText(text, 128, 32);
   const tex = new THREE.CanvasTexture(cv);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(7, 1.75, 1);
+  sp.scale.set(3.4, .85, 1);
   return sp;
 }
 function limb(w, h, d, color, px, py, pz) {
@@ -860,7 +860,11 @@ function updateCamera(dt) {
     // over-the-shoulder aim (PUBG-style): close, right side, zoomed
     dist = 2.6; height = 2.05; side = 1.05; lookY = 1.7; lookDist = 30; targetFov = 42;
   } else {
-    dist = 7.5; height = 3.4; side = 0; lookY = 1.9; lookDist = 0; targetFov = 68;
+    // over-the-shoulder always (PUBG-style): character sits left of the
+    // crosshair instead of the crosshair sitting on his head
+    const portrait = innerWidth < innerHeight;
+    dist = portrait ? 10.5 : 7.5; height = portrait ? 4.4 : 3.4;
+    side = portrait ? 2.1 : 1.7; lookY = 1.9; lookDist = 14; targetFov = 68;
   }
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 10);
   camera.updateProjectionMatrix();
