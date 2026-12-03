@@ -127,7 +127,7 @@ body { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #eef1ff; direction: 
 /* ---------- touch controls (PUBG Mobile layout) ---------- */
 #touchUI { position: fixed; inset: 0; z-index: 25; pointer-events: none; direction: ltr; touch-action: none; }
 #stick {
-  position: absolute; bottom: 84px; left: 24px; width: 132px; height: 132px;
+  position: absolute; bottom: 76px; left: 12px; width: 132px; height: 132px;
   border-radius: 50%; background: rgba(255,255,255,.07);
   border: 2px solid rgba(255,255,255,.28); pointer-events: auto; touch-action: none;
 }
@@ -137,30 +137,30 @@ body { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #eef1ff; direction: 
   left: 37px; top: 37px; pointer-events: none;
 }
 #fireBtn {
-  position: absolute; bottom: 104px; right: 26px; width: 96px; height: 96px;
+  position: absolute; bottom: 92px; right: 12px; width: 96px; height: 96px;
   border-radius: 50%; border: 3px solid rgba(248,113,113,.85);
   background: rgba(220,38,38,.5); font-size: 36px; pointer-events: auto; touch-action: none;
 }
 #fireBtn:active { background: rgba(220,38,38,.88); transform: scale(.94); }
 #scopeBtn {
-  position: absolute; bottom: 104px; right: 140px; width: 64px; height: 64px;
+  position: absolute; bottom: 92px; right: 122px; width: 64px; height: 64px;
   border-radius: 50%; border: 2px solid rgba(34,211,238,.85);
   background: rgba(5,5,16,.6); font-size: 25px; pointer-events: auto; touch-action: none;
 }
 #scopeBtn.on { background: rgba(34,211,238,.55); }
 #jumpBtn {
-  position: absolute; bottom: 218px; right: 34px; width: 62px; height: 62px;
+  position: absolute; bottom: 202px; right: 16px; width: 62px; height: 62px;
   border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
   background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto; touch-action: none;
 }
 #crouchBtn {
-  position: absolute; bottom: 218px; right: 112px; width: 62px; height: 62px;
+  position: absolute; bottom: 202px; right: 90px; width: 62px; height: 62px;
   border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
   background: rgba(5,5,16,.6); font-size: 24px; pointer-events: auto; touch-action: none;
 }
 #crouchBtn.on { background: rgba(251,191,36,.55); }
 #swapBtn {
-  position: absolute; bottom: 292px; right: 44px; width: 54px; height: 54px;
+  position: absolute; bottom: 276px; right: 20px; width: 54px; height: 54px;
   border-radius: 50%; border: 2px solid rgba(251,191,36,.8);
   background: rgba(5,5,16,.6); font-size: 22px; pointer-events: auto; touch-action: none;
 }
@@ -183,6 +183,7 @@ body { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #eef1ff; direction: 
 @media (max-width: 640px) {
   #feed { top: 100px; }
   .tb { font-size: 13.5px; padding: 6px 11px; }
-  #bottombar { bottom: 210px; }
-  #healthWrap { width: 40vw; }
+  #bottombar { bottom: 4px; flex-direction: column; align-items: center; gap: 5px; }
+  #healthWrap { width: 46vw; height: 22px; }
+  .wslot { padding: 5px 8px; font-size: 12.5px; }
 }
